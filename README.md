@@ -110,6 +110,17 @@ The repository contains tests for recurrence and DST, schema validation, tenant/
 
 Browser fixtures and mocked notification APIs test wiring and rules. They do not establish live provider accuracy or real iOS notification delivery. An iOS JavaScript export is a bundle check, not a signed native compilation. Current evidence and unresolved release work are tracked in [STATUS.md](docs/STATUS.md).
 
+### QA portfolio example: manual house registration
+
+[Read the Playwright test](tests/browser-auth/workflow.spec.ts#L210-L243). Leandro defined the expected behavior: a user can register a house manually without entering a duration. This AI-assisted regression test saves a sample house without a duration, checks that the simulated API has exactly one row with the right address, then reloads the web app and checks that the house is still listed once.
+
+This is a browser test with synthetic data and a simulated API. It does not verify live Supabase storage or native iPhone behavior. The separate AI proposal flow validates explicitly entered duration values and is not part of this test.
+
+```sh
+npx playwright test --config playwright.auth.config.ts -g "a manually added house without a duration"
+```
+
+
 Next steps include release/privacy hardening, account deletion/export UX, live translation quality checks, notification delivery verification, and travel-aware scheduling. Business impact metrics will be evaluated through future use.
 
 ## Documentation
