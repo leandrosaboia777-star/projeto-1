@@ -207,6 +207,45 @@ async function login(page: any) {
     .click();
   await expect(page.getByText("A fresh start.")).toBeVisible();
 }
+test("a manually added house without a duration is saved once and restored after reload", async ({
+  page,
+}) => {
+  const { rows, errors } = await setup(page);
+  const nickname = "QA sample house";
+  const address = "42 Sample Lane";
+
+  await login(page);
+  await page.getByRole("button", { name: "Add a house", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Add a house", exact: true })
+    .first()
+    .click();
+  await page
+    .getByRole("textbox", { name: "House nickname", exact: true })
+    .fill(nickname);
+  await page
+    .getByRole("textbox", { name: "Client name", exact: true })
+    .fill("QA sample client");
+  await page
+    .getByRole("textbox", { name: "Street address", exact: true })
+    .fill(address);
+  await page
+    .getByRole("textbox", { name: "City", exact: true })
+    .fill("Manchester");
+  // Manual entry does not require the user to enter a duration.
+  await page.getByRole("button", { name: "Save changes", exact: true }).click();
+
+  await expect(page.getByText(nickname, { exact: true })).toBeVisible();
+  expect(rows.houses).toHaveLength(1);
+  expect(rows.houses![0]).toMatchObject({ nickname, address });
+
+  await page.reload();
+  await page.getByText("Houses", { exact: true }).click();
+  await expect(page.getByText(nickname, { exact: true })).toHaveCount(1);
+  expect(rows.houses).toHaveLength(1);
+  expect(errors).toEqual([]);
+});
+
 test("manager signs in, saves a house, schedules it, and reviews AI without automatic writes", async ({
   page,
 }) => {
